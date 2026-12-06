@@ -3,7 +3,7 @@ when:
 
 steps:
   - name: lint
-    image: jdxcode/mise:debian@sha256:4af4af0fdd0545c9bc5a7cde5522501d7745a055d53917e9ed445039d3702096
+    image: jdxcode/mise:debian@sha256:b761c6a33dbc86da173005139c9dfc5fe008586154a083ece3c0c4921056e0f6
     pull: true
     environment:
       MISE_TASK_OUTPUT: prefix
