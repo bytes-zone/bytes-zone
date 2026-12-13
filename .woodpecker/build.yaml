@@ -16,7 +16,7 @@ steps:
       - bytes-zone-mise:/root/mise
 
   - name: push container
-    image: woodpeckerci/plugin-docker-buildx@sha256:59b3cbbbb264e5f3c35706922de9a7d83b5952d791857983714b115878ae0195
+    image: woodpeckerci/plugin-docker-buildx@sha256:8563131e08ceb0075b1b0c83fb20a3b90373738ef87ded72a0bd74e42112609a
     settings:
       repo: ghcr.io/bytes-zone/bytes-zone
       tag:
