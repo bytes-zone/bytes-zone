@@ -3,7 +3,7 @@ when:
 
 steps:
   - name: build
-    image: jdxcode/mise:debian@sha256:84fba5201a45a7ec3bde239717cc14b6b6e24239d33d6c98320f5d3d72ca18f5
+    image: jdxcode/mise:debian@sha256:830d44e9ae8c3cf389e7707b3798dcb817561a72c8832ae296ccca7bf74c2848
     pull: true
     environment:
       MISE_TASK_OUTPUT: prefix
