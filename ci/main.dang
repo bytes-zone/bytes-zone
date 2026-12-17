@@ -37,7 +37,7 @@ type Ci {
 
   pub containerSmokeTest(ws: Workspace!): Void @check {
     container
-      .from("alpine:3.22.1")
+      .from("alpine:3.25.1")
       .withExec(["apk", "add", "--update", "--no-cache", "curl"])
       .withServiceBinding("web", preview(ws))
       .withExec(["curl", "--verbose", "--fail-with-body", "http://web"])
