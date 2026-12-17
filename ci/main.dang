@@ -107,7 +107,7 @@ type Ci {
   pub withNodeModules(ws: Workspace!): Container! {
     let installed =
       container
-        .from("node:26.14.0-alpine3.25")
+        .from("node:26.15.0-alpine3.25")
         .withMountedDirectory(
           "/app",
           ws.directory(
