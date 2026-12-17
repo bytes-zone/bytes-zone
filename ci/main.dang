@@ -1,0 +1,123 @@
+"""
+Project builds
+"""
+type Ci {
+  pub optimizedBuild(ws: Workspace!): Directory! {
+    let baseBuild =
+      container
+        .from("ghcr.io/getzola/zola:v0.23.6")
+        .withMountedDirectory("/src", ws.directory("."))
+        .withWorkdir("/src")
+        .withExec(["build", "--minify"], useEntrypoint: true)
+        .directory("/src/public")
+
+    let optimizedCss =
+      withNodeModules(ws)
+        .withDirectory("/src", baseBuild)
+        .withExec(["cleancss", "-O", "1", "-o", "/src/style.css", "/src/style.css"])
+        .directory("/src")
+
+    oxipng(ws)
+      .withMountedDirectory("/src", optimizedCss)
+      .withExec(["/bin/oxipng", "--opt", "2", "--recursive", "/src"])
+      .directory("/src")
+  }
+
+  pub containerImage(ws: Workspace!): Container! {
+    container
+      .from("caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0")
+      .withMountedDirectory("/public", optimizedBuild(ws))
+      .withDefaultArgs(["caddy", "file-server", "--root", "/public"])
+      .withExposedPort(80)
+  }
+
+  pub preview(ws: Workspace!): Service! {
+    containerImage(ws).asService
+  }
+
+  pub containerSmokeTest(ws: Workspace!): Void @check {
+    container
+      .from("alpine:3.22.1")
+      .withExec(["apk", "add", "--update", "--no-cache", "curl"])
+      .withServiceBinding("web", preview(ws))
+      .withExec(["curl", "--verbose", "--fail-with-body", "http://web"])
+      .sync
+
+    null
+  }
+
+  deployRegistryUsername: Secret!
+  deployRegistryPassword: Secret!
+
+  pub deploy(ws: Workspace!): String! {
+    containerImage(ws)
+      .withRegistryAuth(
+        "ghcr.io",
+        deployRegistryUsername.plaintext,
+        deployRegistryPassword,
+      )
+      .publish("ghcr.io/bytes-zone/bytes-zone:main")
+  }
+
+  ### GENERIC ###
+
+  pub typos(ws: Workspace!): Void @check {
+    let toCheck = ws.directory(".")
+    let version = "1.53.0"
+
+    let binArch = case (defaultPlatform) {
+      "linux/arm64" => "aarch64",
+      "linux/amd64" => "x86_64",
+      else => raise "Can't get typos arch for ${defaultPlatform}"
+    }
+
+    let bin =
+      http("https://github.com/crate-ci/typos/releases/download/v${version}/typos-v${version}-${binArch}-unknown-linux-musl.tar.gz")
+        .extract
+        .file("typos")
+
+    container
+      .withMountedFile("/bin/typos", bin)
+      .withMountedDirectory("/src", toCheck)
+      .withWorkdir("/src")
+      .withExec(["/bin/typos"])
+      .sync
+
+    null
+  }
+
+  pub oxipng(ws: Workspace!): Container! {
+    let version = "10.2.1"
+
+    let binArch = case (defaultPlatform) {
+      "linux/arm64" => "aarch64",
+      "linux/amd64" => "x86_64",
+      else => raise "Can't get oxipng arch for ${defaultPlatform}"
+    }
+
+    let bin =
+      http("https://github.com/oxipng/oxipng/releases/download/v${version}/oxipng-${version}-${binArch}-unknown-linux-musl.tar.gz")
+        .extract(stripComponents: 1)
+        .file("oxipng")
+
+    container
+      .withMountedFile("/bin/oxipng", bin)
+  }
+
+  pub withNodeModules(ws: Workspace!): Container! {
+    let installed =
+      container
+        .from("node:26.14.0-alpine3.25")
+        .withMountedDirectory(
+          "/app",
+          ws.directory(
+            "/",
+            include: ["package.json", "package-lock.json"],
+          )
+        )
+        .withWorkdir("/app")
+        .withExec(["npm", "ci"])
+
+    installed.withEnvVariable("PATH", "/app/node_modules/.bin:${installed.envVariable("PATH")}")
+  }
+}

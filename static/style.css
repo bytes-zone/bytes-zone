@@ -96,12 +96,7 @@ dd {
 a {
   color: var(--primary);
   text-decoration: none;
-  background: linear-gradient(
-    to top,
-    var(--accent),
-    var(--accent) 30%,
-    rgba(255, 255, 255, 0) 30%
-  );
+  background: linear-gradient(to top, var(--accent), var(--accent) 30%, rgba(255, 255, 255, 0) 30%);
   padding: 0 0.1em;
   transition: background 0.2s;
 }
