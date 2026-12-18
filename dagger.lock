@@ -7,7 +7,7 @@
 ["","git-latest",["github.com/bytes-zone/common",["tagPrefix","woodpecker"]],"refs/heads/main"]
 ["","git-latest",["github.com/dagger/dang-sdk"],"refs/tags/v1.0.1"]
 ["","git-latest",["github.com/dagger/sdk-helpers",["version","v1"]],"refs/tags/v1.0.15"]
-["","git-sha",["github.com/bytes-zone/common","refs/heads/main"],"309de161087a624b1a476a7430a6847c1f6fd228"]
+["","git-sha",["github.com/bytes-zone/common","refs/heads/main"],"e51dc84a1a76286de54337ed3cd1f5ec771a9ba0"]
 ["","git-sha",["github.com/dagger/dang-sdk","refs/tags/v1.0.1"],"6dde4a9ca2cb598bf281ba36778d2428ad53aa48"]
 ["","git-sha",["github.com/dagger/sdk-helpers","refs/tags/v1.0.15"],"d5be4cc16c8d73c8771d76800430314593b6cd39"]
 ["","oci-sha",["docker.io/library/alpine:3.22.1"],"sha256:4bcff63911fcb4448bd4fdacec207030997caf25e9bea4045fa6c8c44de311d1"]
